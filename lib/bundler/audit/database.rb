@@ -352,6 +352,19 @@ module Bundler
       protected
 
       #
+      # Escapes glob metacharacters in a path.
+      #
+      # @param [String] path
+      #   The path to escape.
+      #
+      # @return [String]
+      #   The escaped path.
+      #
+      def glob_escape(path)
+        path.gsub(/[\[\]{}*?\\]/) { |char| "\\#{char}" }
+      end
+
+      #
       # Enumerates over every advisory path in the database.
       #
       # @yield [path]
@@ -361,7 +374,7 @@ module Bundler
       #   A path to an advisory `.yml` file.
       #
       def each_advisory_path(&block)
-        Dir.glob(File.join(@path,'gems','*','*.yml'),&block)
+        Dir.glob(File.join(glob_escape(@path),'gems','*','*.yml'),&block)
       end
 
       #
@@ -377,7 +390,7 @@ module Bundler
       #   A path to an advisory `.yml` file.
       #
       def each_advisory_path_for(name,&block)
-        Dir.glob(File.join(@path,'gems',name,'*.yml'),&block)
+        Dir.glob(File.join(glob_escape(@path),'gems',name,'*.yml'),&block)
       end
 
     end
