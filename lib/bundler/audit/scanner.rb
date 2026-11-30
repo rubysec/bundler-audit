@@ -259,7 +259,9 @@ module Bundler
       # @return [Boolean]
       #
       def internal_host?(host)
-        Resolv.getaddresses(host).all? { |ip| internal_ip?(ip) }
+        ips = Resolv.getaddresses(host)
+
+        !ips.empty? && ips.all? { |ip| internal_ip?(ip) }
       rescue URI::Error
         false
       end

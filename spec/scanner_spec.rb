@@ -180,6 +180,17 @@ describe Scanner do
         expect(subject[0].source).to eq('git://github.com/rails/jquery-rails.git')
         expect(subject[1].source).to eq('http://rubygems.org/')
       end
+
+      context "when the source hosts do not resolve" do
+        before { allow(Resolv).to receive(:getaddresses).and_return([]) }
+
+        it "should still report the insecure sources" do
+          expect(subject.map(&:source)).to eq([
+            'git://github.com/rails/jquery-rails.git',
+            'http://rubygems.org/'
+          ])
+        end
+      end
     end
 
     context "when auditing a secure bundle" do
