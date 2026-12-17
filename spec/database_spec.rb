@@ -337,6 +337,31 @@ describe Bundler::Audit::Database do
     end
   end
 
+  describe "when the database path contains glob metacharacters" do
+    let(:root) { File.join(Fixtures::TMP_DIR,'job[ruby-3.3]') }
+    let(:path) { File.join(root,'ruby-advisory-db') }
+
+    let(:advisory_path) { vendored_advisories.first }
+    let(:gem_name) { File.basename(File.dirname(advisory_path)) }
+
+    before do
+      FileUtils.mkdir_p(File.join(path,'gems',gem_name))
+      FileUtils.cp(advisory_path,File.join(path,'gems',gem_name))
+    end
+
+    subject { described_class.new(path) }
+
+    it "should enumerate every advisory path" do
+      expect(subject.size).to eq(1)
+    end
+
+    it "should enumerate advisories for a gem" do
+      expect(subject.advisories_for(gem_name).count).to eq(1)
+    end
+
+    after { FileUtils.rm_rf(root) }
+  end
+
   describe "#check_gem" do
     let(:gem) do
       Gem::Specification.new do |s|
